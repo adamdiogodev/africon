@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Africon EDU AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --bg:#F3F6FA;
+    --sidebar:#0B1E33;
+    --sidebar-hover:#132A45;
+    --sidebar-active:#123A4F;
+    --sidebar-text:#8FA6BE;
+    --sidebar-text-active:#FFFFFF;
+    --brand:#0EA5A0;
+    --brand-dark:#0B827E;
+    --brand-soft:#E3F7F5;
+    --ink:#111827;
+    --ink-soft:#5B6472;
+    --ink-faint:#8A93A3;
+    --surface:#FFFFFF;
+    --border:#E3E8EF;
+    --amber:#92700F; --amber-bg:#FEF3D9;
+    --red:#B42318; --red-bg:#FEE4E2;
+    --green:#067647; --green-bg:#DCFCE7;
+    --radius:10px;
+    --radius-sm:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter',sans-serif; font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .disp{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  .app{display:flex; min-height:100vh;}
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    width:230px; flex:none; background:var(--sidebar);
+    display:flex; flex-direction:column; padding:20px 14px;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:9px; padding:6px 8px 22px;}
+  .brand-mark{
+    width:30px; height:30px; border-radius:8px; flex:none;
+    background:linear-gradient(135deg, var(--brand), #0B4F6C);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .brand-mark svg{width:16px;height:16px;}
+  .brand-name{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; color:#fff; line-height:1.15;}
+  .brand-tag{font-size:10px; color:var(--sidebar-text); letter-spacing:.04em;}
+
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; border-radius:var(--radius-sm);
+    color:var(--sidebar-text); font-size:13.5px; font-weight:500;
+    cursor:pointer; margin-bottom:2px; transition:background .12s ease, color .12s ease;
+    border:none; background:none; width:100%; text-align:left;
+  }
+  .nav-item svg{width:17px;height:17px;flex:none;opacity:.85;}
+  .nav-item:hover{background:var(--sidebar-hover); color:#DCE6F0;}
+  .nav-item.active{background:var(--sidebar-active); color:var(--sidebar-text-active);}
+  .nav-item.active svg{opacity:1;}
+  .nav-section-label{
+    font-size:10px; letter-spacing:.09em; text-transform:uppercase;
+    color:#54697F; padding:16px 12px 6px;
+  }
+  .sidebar-foot{
+    margin-top:auto; padding:12px 10px; border-top:1px solid #16304A;
+    font-size:11px; color:#5A7186; line-height:1.5;
+  }
+
+  /* ============ TOPBAR ============ */
+  .main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .topbar{
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:14px 28px; display:flex; align-items:center; justify-content:space-between;
+    gap:20px; flex-wrap:wrap;
+  }
+  .topbar h1{font-family:'Space Grotesk',sans-serif; font-size:17px; margin:0; font-weight:600;}
+  .topbar .sub{font-size:12px; color:var(--ink-faint); margin-top:1px;}
+  .meta-inline{display:flex; gap:10px; align-items:center;}
+  .meta-inline input{
+    border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:7px 10px; font-size:12.5px; font-family:'IBM Plex Mono',monospace;
+    background:#FAFBFC; width:110px;
+  }
+  .meta-inline input:focus{outline:none; border-color:var(--brand);}
+  .save-pill{
+    font-size:10.5px; color:var(--ink-faint); font-family:'IBM Plex Mono',monospace;
+    padding:5px 10px; border:1px solid var(--border); border-radius:20px; background:#FAFBFC;
+  }
+
+  .content{flex:1; padding:26px 28px 60px; max-width:1180px; width:100%; margin:0 auto;}
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* ============ CARDS ============ */
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px 24px; margin-bottom:18px;
+  }
+  .card h2{font-family:'Space Grotesk',sans-serif; font-size:16.5px; font-weight:600; margin:0 0 4px;}
+  .card .sub{font-size:12.5px; color:var(--ink-soft); margin:0 0 18px; line-height:1.55;}
+
+  .kpi-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:18px;}
+  .kpi{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 18px;
+  }
+  .kpi .lbl{font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;}
+  .kpi .val{font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700;}
+  .kpi .val.small{font-size:19px;}
+  .kpi .delta{font-size:11.5px; margin-top:6px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:800px){.grid2{grid-template-columns:1fr;}}
+
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:15px;}
+  .field label{font-size:12.5px;font-weight:600;}
+  .field .hint{font-size:11.5px;color:var(--ink-faint);}
+  .field input, .field select, .field textarea{
+    font-family:'IBM Plex Mono',monospace; font-size:13.5px;
+    border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:9px 10px; background:#FAFBFC; color:var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--brand);}
+  textarea{font-family:'Inter',sans-serif; resize:vertical; min-height:60px;}
+
+  .divider{height:1px;background:var(--border);margin:18px 0;}
+
+  .result-row{display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px dashed var(--border); font-size:13.5px;}
+  .result-row:last-child{border-bottom:none;}
+  .result-row .label{color:var(--ink-soft);}
+  .result-row .value{font-family:'IBM Plex Mono',monospace; font-weight:600;}
+  .result-row.total{border-top:1px solid var(--ink); border-bottom:none; margin-top:6px; padding-top:14px;}
+  .result-row.total .value{font-size:18px; color:var(--brand-dark);}
+
+  .tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.04em; padding:3px 8px; border-radius:20px;}
+  .tag.green{background:var(--green-bg);color:var(--green);}
+  .tag.red{background:var(--red-bg);color:var(--red);}
+  .tag.amber{background:var(--amber-bg);color:var(--amber);}
+  .tag.brand{background:var(--brand-soft); color:var(--brand-dark);}
+  .tag.neutral{background:#F1F3F6; color:var(--ink-soft);}
+
+  .cond{display:grid; grid-template-columns:26px 1fr 140px; gap:14px; align-items:start; padding:13px 0; border-bottom:1px solid var(--border);}
+  .cond:last-child{border-bottom:none;}
+  .cond .num{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px; color:var(--brand-dark);}
+  .cond .desc{font-size:13px; line-height:1.5;}
+  .cond .desc strong{display:block; font-size:13px; margin-bottom:2px;}
+  .cond select{width:100%;}
+
+  .btn{
+    appearance:none; border:none; cursor:pointer; background:var(--brand); color:#fff;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:600;
+    padding:10px 18px; border-radius:var(--radius-sm);
+  }
+  .btn:hover{background:var(--brand-dark);}
+  .btn:disabled{opacity:.55; cursor:not-allowed;}
+  .btn.ghost{background:none; border:1px solid var(--border); color:var(--ink);}
+  .btn.ghost:hover{border-color:var(--brand); color:var(--brand-dark); background:var(--brand-soft);}
+  .btn.sm{padding:7px 12px; font-size:12px;}
+
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; border:1px solid var(--border);
+    padding:4px 10px; border-radius:20px; color:var(--ink-soft); cursor:pointer; background:#FAFBFC;
+  }
+  .chip.active{background:var(--sidebar); color:#fff; border-color:var(--sidebar);}
+  .chip-row{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px;}
+
+  .doc-item{border:1px solid var(--border); border-radius:var(--radius); padding:15px 16px; margin-bottom:10px; background:#FCFDFE;}
+  .doc-item .doc-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px;}
+  .doc-item h4{margin:0 0 4px; font-family:'Space Grotesk',sans-serif; font-size:14px;}
+  .doc-item .doc-meta{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-faint); margin-bottom:8px;}
+  .doc-item .tags-row{display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 4px;}
+  .doc-item p{margin:6px 0 0; font-size:12.5px; color:var(--ink-soft); line-height:1.5;}
+  .doc-item .risco{color:var(--amber); font-size:12px; margin-top:8px;}
+  .doc-item button.rm{background:none; border:1px solid var(--border); color:var(--red); font-size:11px; padding:4px 9px; border-radius:6px; cursor:pointer;}
+
+  .empty{text-align:center; padding:36px 20px; color:var(--ink-faint); font-size:13px; border:1px dashed var(--border); border-radius:var(--radius);}
+
+  .alert-item{display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--border); font-size:13px;}
+  .alert-item:last-child{border-bottom:none;}
+  .alert-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;}
+  .alert-dot.red{background:var(--red);}
+  .alert-dot.amber{background:var(--amber);}
+  .alert-dot.green{background:var(--green);}
+
+  /* ============ CHAT ============ */
+  .chat-wrap{display:flex; flex-direction:column; height:560px;}
+  .chat-log{flex:1; overflow-y:auto; padding:6px 4px; display:flex; flex-direction:column; gap:12px;}
+  .msg{max-width:80%; padding:11px 14px; border-radius:12px; font-size:13.5px; line-height:1.55;}
+  .msg.user{align-self:flex-end; background:var(--brand); color:#fff; border-bottom-right-radius:3px;}
+  .msg.assistant{align-self:flex-start; background:#F1F4F8; color:var(--ink); border-bottom-left-radius:3px; white-space:pre-wrap;}
+  .chat-input-row{display:flex; gap:8px; margin-top:14px;}
+  .chat-input-row input{
+    flex:1; border:1px solid var(--border); border-radius:20px; padding:11px 16px;
+    font-family:'Inter',sans-serif; font-size:13.5px;
+  }
+  .chat-input-row input:focus{outline:none; border-color:var(--brand);}
+  .chat-input-row button{
+    border-radius:20px; padding:0 20px; background:var(--brand); color:#fff; border:none; cursor:pointer; font-weight:600;
+  }
+  .chat-suggestions{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .chat-suggestions button{
+    background:var(--brand-soft); color:var(--brand-dark); border:none; border-radius:20px;
+    padding:7px 13px; font-size:12px; cursor:pointer;
+  }
+
+  .report-out{
+    background:#FCFDFE; border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; font-size:13.5px; line-height:1.65; white-space:pre-wrap; margin-top:14px;
+  }
+  .report-btns{display:flex; gap:10px; flex-wrap:wrap;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L21 6.5 V12 C21 17 17 20.5 12 22 C7 20.5 3 17 3 12 V6.5 Z" stroke="#fff" stroke-width="1.6"/><path d="M8.5 12.5 L11 15 L16 9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Africon EDU AI</div>
+        <div class="brand-tag">GovTech · Fundeb / VAAR</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Painel</div>
+    <button class="nav-item active" data-page="dashboard" onclick="irPara('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Visão geral
+    </button>
+
+    <div class="nav-section-label">Financeiro</div>
+    <button class="nav-item" data-page="vaat" onclick="irPara('vaat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.4 1.2-2 2.5-2s2.5.7 2.5 2-1 1.7-2.5 2.2c-1.5.5-2.5 1-2.5 2.3s1.2 2 2.5 2 2.5-.6 2.5-2"/></svg>
+      Valor garantido (VAAT)
+    </button>
+    <button class="nav-item" data-page="vaar" onclick="irPara('vaar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 L20 6.5 V11 C20 16 16.5 19.5 12 21 C7.5 19.5 4 16 4 11 V6.5 Z"/></svg>
+      VAAR &amp; Riscos
+    </button>
+
+    <div class="nav-section-label">Conhecimento</div>
+    <button class="nav-item" data-page="erer" onclick="irPara('erer')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+      Diagnóstico ERER/PNEERQ
+    </button>
+    <button class="nav-item" data-page="documentos" onclick="irPara('documentos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/></svg>
+      Documentos
+    </button>
+    <button class="nav-item" data-page="consultor" onclick="irPara('consultor')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 1 1-3.8-7.1"/><path d="M21 4l-9.5 9.5"/><path d="M14.5 4h6.5v6.5"/></svg>
+      Consultor IA
+    </button>
+    <button class="nav-item" data-page="relatorios" onclick="irPara('relatorios')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg>
+      Relatórios
+    </button>
+
+    <div class="sidebar-foot">Protótipo funcional · dados 2026<br>Inep/FNDE + PNEERQ (Port. 470/2024)</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pagina-titulo">Visão geral</h1>
+        <div class="sub" id="pagina-sub">Panorama do Fundeb e do VAAR para a rede</div>
+      </div>
+      <div class="meta-inline">
+        <input id="m-nome" type="text" placeholder="Município" />
+        <input id="m-uf" type="text" maxlength="2" placeholder="UF" style="width:50px;text-transform:uppercase" />
+        <input id="m-ano" type="number" placeholder="Ano" style="width:70px" />
+        <span class="save-pill" id="save-pill">salvo localmente</span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="page active" id="page-dashboard">
+        <div class="card" style="background:var(--brand-soft); border-color:var(--brand);">
+          <h2 style="color:var(--brand-dark);">Dois indicadores, lógicas diferentes</h2>
+          <p class="sub" style="color:var(--brand-dark);margin-bottom:0;"><strong>VAAR (financeiro)</strong> é calculado 100% pelo desempenho dos alunos no Saeb — documentos não alteram esse número. <strong>PNEERQ (qualitativo)</strong> é o índice de equidade racial cobrado por TCE/MP, e este sim é construído a partir das evidências que você anexa aqui.</p>
+        </div>
+
+        <div class="card">
+          <h2>Anexar evidência rápida</h2>
+          <p class="sub">Suba o documento aqui — a IA já identifica o que ele comprova para a PNEERQ e você confirma na aba Documentos.</p>
+          <div class="field" style="margin-bottom:8px;">
+            <input id="home-file" type="file" accept=".pdf,.txt" onchange="anexarRapido(event)" />
+            <span class="hint" id="home-file-status"></span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">Valor garantido (VAAT)</div>
+            <div class="val small" id="kpi-vaat">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Score de elegibilidade VAAR</div>
+            <div class="val" id="kpi-score">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Condicionalidades cumpridas</div>
+            <div class="val" id="kpi-cond">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Documentos na base</div>
+            <div class="val" id="kpi-docs">—</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Índice Geral ERER</div>
+            <div class="val" id="kpi-erer">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Alertas &amp; prioridades</h2>
+          <p class="sub">Gerado automaticamente a partir dos dados que você já cadastrou no VAAT, no VAAR e nos documentos.</p>
+          <div id="alertas-lista"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h2>Cobertura por pilar do VAAR</h2>
+            <p class="sub">Quantos documentos na base sustentam cada condicionalidade.</p>
+            <div id="cobertura-pilares"></div>
+          </div>
+          <div class="card">
+            <h2>Eixos da PNEERQ — score &amp; evidências</h2>
+            <p class="sub">Pontuação do Diagnóstico ERER + quantos documentos comprovam cada eixo.</p>
+            <div id="cobertura-eixos"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Comece por aqui</h2>
+          <p class="sub">Ações rápidas para manter o painel atualizado.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn ghost" onclick="irPara('vaat')">Atualizar dados financeiros (VAAT) →</button>
+            <button class="btn ghost" onclick="irPara('vaar')">Revisar condicionalidades do VAAR →</button>
+            <button class="btn ghost" onclick="irPara('erer')">Responder Diagnóstico ERER →</button>
+            <button class="btn ghost" onclick="irPara('documentos')">Anexar novo documento →</button>
+            <button class="btn ghost" onclick="irPara('consultor')">Perguntar ao Consultor IA →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VAAT ================= -->
+      <section class="page" id="page-vaat">
+        <div class="card">
+          <h2>Dados da rede</h2>
+          <p class="sub">O VAAT (Valor Aluno Ano Total) compara a receita disponível por aluno com o piso nacional definido anualmente pela União (art. 13 da Lei 14.113/2020) — é o único componente do Fundeb calculável de forma determinística por município.</p>
+          <div class="grid2">
+            <div class="field">
+              <label>Matrículas ponderadas (ano)</label>
+              <span class="hint">Total de matrículas, já ponderadas por etapa/modalidade.</span>
+              <input id="v-matriculas" type="number" placeholder="ex.: 18.500" />
+            </div>
+            <div class="field">
+              <label>Receita do Fundeb recebida (R$)</label>
+              <span class="hint">Cota-parte creditada ao município no exercício (Siconfi).</span>
+              <input id="v-receita-fundeb" type="number" placeholder="ex.: 95.000.000" />
+            </div>
+            <div class="field">
+              <label>Outras receitas MDE vinculadas (R$)</label>
+              <span class="hint">Receitas adicionais art. 212 CF (Siope).</span>
+              <input id="v-outras-mde" type="number" placeholder="ex.: 6.200.000" />
+            </div>
+            <div class="field">
+              <label>VAAT-mínimo nacional do exercício (R$/aluno)</label>
+              <span class="hint">Publicado pelo MEC/Tesouro (art. 16, VI).</span>
+              <input id="v-vaat-min" type="number" placeholder="ex.: 9.200" />
+            </div>
+          </div>
+          <button class="btn" onclick="calcularVaat()">Calcular valor garantido</button>
+        </div>
+
+        <div class="card" id="vaat-result-card" style="display:none;">
+          <h2>Resultado</h2>
+          <div class="result-row"><span class="label">VAAT da rede (receita / matrículas)</span><span class="value" id="r-vaat-rede">—</span></div>
+          <div class="result-row"><span class="label">VAAT-mínimo nacional</span><span class="value" id="r-vaat-min">—</span></div>
+          <div class="result-row"><span class="label">Situação</span><span class="value" id="r-situacao">—</span></div>
+          <div class="result-row"><span class="label">Complementação-VAAT estimada</span><span class="value" id="r-complementacao">—</span></div>
+          <div class="result-row total"><span class="label">Valor total garantido à rede</span><span class="value" id="r-total">—</span></div>
+        </div>
+      </section>
+
+      <!-- ================= VAAR ================= -->
+      <section class="page" id="page-vaar">
+        <div class="card">
+          <h2>Condicionalidades de melhoria de gestão</h2>
+          <p class="sub">Art. 14, §1º, da Lei 14.113/2020.</p>
+          <div class="cond"><span class="num">I</span><div class="desc"><strong>Gestão escolar por mérito</strong>Provimento do cargo de diretor por critérios técnicos ou escolha com participação da comunidade.</div><select id="c1"><option value="2">Sim</option><option value="1">Parcial</option><option value="0">Não</option></select></div>
+          <div class="cond"><span class="num">II</span><div class="desc"><strong>Participação nas avaliações</strong>Mínimo de 80% dos estudantes avaliados no Saeb.</div><select id="c2"><option value="2">Sim</option><option value="1">Parcial</option><option value="0">Não</option></select></div>
+          <div class="cond"><span class="num">III</span><div class="desc"><strong>Redução de desigualdades</strong>IDPPI — Saeb 2019 vs 2023, estudantes pretos/pardos/indígenas.</div><select id="c3"><option value="2">Sim</option><option value="1">Parcial</option><option value="0">Não</option></select></div>
+          <div class="cond"><span class="num">IV</span><div class="desc"><strong>ICMS-Educação</strong>Lei estadual vinculando ICMS a indicadores educacionais.</div><select id="c4"><option value="2">Sim</option><option value="1">Parcial</option><option value="0">Não</option></select></div>
+          <div class="cond"><span class="num">V</span><div class="desc"><strong>Currículo BNCC / ERER</strong>Inclui Leis 10.639/2003 e 11.645/2008.</div><select id="c5"><option value="2">Sim</option><option value="1">Parcial</option><option value="0">Não</option></select></div>
+        </div>
+
+        <div class="card">
+          <h2>Tendência dos indicadores Saeb</h2>
+          <p class="sub">Componente finalístico — não basta cumprir condicionalidades, é preciso evoluir nos resultados. O Saeb oficial (Inad) é bienal: perder o ciclo trava o recurso por 2 anos. Simulados aplicados durante o ano são o melhor preditor intra-ciclo.</p>
+          <div class="grid2">
+            <div class="field"><label>Indicador de Aprendizagem (Inad) — último ciclo oficial</label><select id="t-aprendizagem"><option value="2">Melhorou</option><option value="1">Estável</option><option value="0">Piorou</option></select></div>
+            <div class="field"><label>Indicador de Equidade / Atendimento</label><select id="t-equidade"><option value="2">Melhorou</option><option value="1">Estável</option><option value="0">Piorou</option></select></div>
+          </div>
+          <div class="field">
+            <label>Resultado de simulados Saeb aplicados este ano (opcional)</label>
+            <span class="hint">Tendência observada nos simulados internos da rede — usada apenas como sinal preditivo, não substitui o Saeb oficial.</span>
+            <select id="t-simulado"><option value="">Não aplicado / sem dado</option><option value="2">Melhorou em relação ao ciclo anterior</option><option value="1">Estável</option><option value="0">Piorou em relação ao ciclo anterior</option></select>
+          </div>
+          <button class="btn" onclick="calcularVaar()">Calcular score de elegibilidade</button>
+        </div>
+
+        <div class="card">
+          <h2>Parâmetros da fórmula (ciclo atual)</h2>
+          <p class="sub">As Notas Técnicas do Inep mudam a cada ciclo, incorporando novos ajustes. Em vez de fórmula fixa, os pesos abaixo são editáveis — atualize-os quando uma nova nota técnica for publicada.</p>
+          <div class="grid2">
+            <div class="field"><label>Peso das condicionalidades (%)</label><input id="peso-cond" type="number" value="70" min="0" max="100" /></div>
+            <div class="field"><label>Peso da tendência Saeb (%)</label><input id="peso-tend" type="number" value="30" min="0" max="100" /></div>
+          </div>
+          <span class="hint">Os dois pesos devem somar 100. Se você receber a nova nota técnica com uma fórmula diferente, me envie que eu ajusto a lógica de cálculo (não só os pesos).</span>
+        </div>
+
+        <div class="card" id="vaar-result-card" style="display:none;">
+          <h2>Resultado</h2>
+          <div style="display:flex; gap:28px; align-items:center; flex-wrap:wrap;">
+            <div><div class="val disp" id="r-score" style="font-size:40px;font-weight:700;">—</div><div class="hint">Score de elegibilidade (0–100)</div></div>
+            <div id="r-stamp"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DIAGNÓSTICO ERER/PNEERQ ================= -->
+      <section class="page" id="page-erer">
+        <div class="card">
+          <h2>Diagnóstico Equidade — índices ERER</h2>
+          <p class="sub">Mesmo questionário oficial usado pelo MEC (base da PNEERQ, Portaria nº 470/2024) para medir a implementação das Leis 10.639/2003 e 11.645/2008. Os pesos e pontos por pergunta reproduzem os critérios oficiais de cálculo. Responda uma vez e o sistema recalcula os 6 índices e o Índice Geral automaticamente.</p>
+          <div id="erer-form"></div>
+          <button class="btn" onclick="calcularErer()">Calcular índices</button>
+        </div>
+
+        <div class="card" id="erer-result-card" style="display:none;">
+          <h2>Resultado</h2>
+          <div style="display:flex; gap:24px; align-items:center; margin-bottom:6px;">
+            <div><div class="val disp" id="erer-geral" style="font-size:38px;font-weight:700;">—</div><div class="hint">Índice Geral (0–100)</div></div>
+          </div>
+          <div class="divider"></div>
+          <div id="erer-indices-detalhe"></div>
+          <div class="divider"></div>
+          <p class="sub" style="margin-bottom:8px;"><strong style="color:var(--ink)">Correlação aproximada com os eixos da PNEERQ</strong><br>Os índices ERER vêm do Diagnóstico Equidade (2024); os 7 eixos são a estrutura da PNEERQ (2024). O MEC não publicou uma tabela oficial de conversão — a correspondência abaixo é uma inferência lógica minha, não um mapeamento oficial.</p>
+          <div id="erer-eixos"></div>
+        </div>
+      </section>
+
+      <!-- ================= DOCUMENTOS ================= -->
+      <section class="page" id="page-documentos">
+        <div class="card">
+          <h2>Anexar &amp; classificar documento</h2>
+          <p class="sub">Anexe o PDF/TXT. O texto é extraído no navegador e a IA identifica automaticamente se impacta o Fundeb/VAAR, em quais pilares, eixos da PNEERQ e riscos — depois você confirma antes de salvar na base.</p>
+          <div class="field">
+            <label>Arquivo (PDF ou TXT)</label>
+            <input id="cl-file" type="file" accept=".pdf,.txt" onchange="lidarComArquivo(event)" />
+            <span class="hint" id="cl-file-status"></span>
+          </div>
+          <div class="field">
+            <label>Texto extraído (editável)</label>
+            <textarea id="cl-texto" style="min-height:110px;" placeholder="O texto aparece aqui — ou cole manualmente."></textarea>
+          </div>
+          <button class="btn" id="btn-classificar" onclick="classificarDocumento()">Classificar com IA →</button>
+          <span class="hint" id="cl-status" style="margin-left:10px;"></span>
+        </div>
+
+        <div class="card" id="cl-preview-card" style="display:none;">
+          <h2>Confirmar antes de salvar</h2>
+          <div class="grid2">
+            <div class="field"><label>Título</label><input id="p-titulo" type="text" /></div>
+            <div class="field"><label>Data</label><input id="p-data" type="date" /></div>
+          </div>
+          <div class="field"><label>Resumo</label><textarea id="p-resumo"></textarea></div>
+          <div class="chip-row" id="p-tags"></div>
+          <div class="result-row"><span class="label">Fragilidade / risco</span><span class="value" id="p-risco" style="font-weight:400;"></span></div>
+          <button class="btn" onclick="salvarDocumento()">Salvar na base de documentos</button>
+          <button class="btn ghost" onclick="document.getElementById('cl-preview-card').style.display='none'">Descartar</button>
+        </div>
+
+        <div class="card">
+          <h2>Base de documentos</h2>
+          <div class="chip-row" id="doc-filtros"></div>
+          <div id="doc-lista"></div>
+        </div>
+      </section>
+
+      <!-- ================= CONSULTOR IA ================= -->
+      <section class="page" id="page-consultor">
+        <div class="card">
+          <h2>Consultor IA</h2>
+          <p class="sub">Pergunte sobre Fundeb, VAAR, PNEERQ ou sobre os dados e documentos que já estão cadastrados nesta rede. O consultor responde com base no que você já registrou no painel.</p>
+          <div class="chat-suggestions">
+            <button onclick="perguntaRapida('Quais documentos ainda faltam para comprovar a Condicionalidade V?')">Falta algo na Cond. V?</button>
+            <button onclick="perguntaRapida('Qual o maior risco de perdermos o VAAR este ano?')">Maior risco do VAAR?</button>
+            <button onclick="perguntaRapida('O que é a PNEERQ e quais eixos essa rede está cobrindo melhor?')">Cobertura PNEERQ</button>
+          </div>
+          <div class="chat-wrap">
+            <div class="chat-log" id="chat-log"></div>
+            <div class="chat-input-row">
+              <input id="chat-input" type="text" placeholder="Pergunte ao consultor…" onkeydown="if(event.key==='Enter') enviarMensagem()" />
+              <button onclick="enviarMensagem()">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RELATÓRIOS ================= -->
+      <section class="page" id="page-relatorios">
+        <div class="card">
+          <h2>Gerar relatório</h2>
+          <p class="sub">Relatórios gerados com base nos dados financeiros, no score VAAR e nos documentos da base. Revise sempre antes de enviar oficialmente.</p>
+          <div class="report-btns">
+            <button class="btn" onclick="gerarRelatorio('executivo')">Relatório executivo consolidado</button>
+            <button class="btn ghost" onclick="gerarRelatorio('prestacao_contas')">Prestação de contas (TCE/MP)</button>
+            <button class="btn ghost" onclick="gerarRelatorio('plano_acao')">Plano de ação PNEERQ</button>
+          </div>
+          <div id="relatorio-status" class="hint" style="margin-top:10px;"></div>
+          <div id="relatorio-saida"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'africon-edu-ai-v1';
+let state = { meta:{}, vaat:{}, vaar:{}, erer:{}, documentos:[], chat:[] };
+let aiSugestao = null;
+
+if(window.pdfjsLib){ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+
+const PILARES = ['Condicionalidade I','Condicionalidade II','Condicionalidade III','Condicionalidade IV','Condicionalidade V','Indicador de Aprendizagem','Indicador de Atendimento'];
+const EIXOS_PNEERQ = ['Eixo 1 - Governança','Eixo 2 - Diagnóstico e monitoramento da Lei 10.639/2003','Eixo 3 - Formação de gestores e professores','Eixo 4 - Material didático e literário','Eixo 5 - Protocolos de prevenção e resposta ao racismo','Eixo 6 - Afirmação das trajetórias negras e quilombolas','Eixo 7 - Difusão de saberes'];
+
+// ---------- DADOS OFICIAIS: Diagnóstico Equidade (base PNEERQ) ----------
+const ERER_INDICES = [
+  {key:'inst', nome:'Institucionalização', peso:1, eixos:['Eixo 1 - Governança'], perguntas:[
+    {id:'p1_1', texto:'Possui normativa para implementação das Leis 10.639/2003 e 11.645/2008?', tipo:'bin', pontos:20},
+    {id:'p5_1', texto:'Realizou revisão curricular em cumprimento às Leis 10.639/2003 e 11.645/2008?', tipo:'bin', pontos:20},
+    {id:'p8_1', texto:'Participa de reuniões de colegiados sobre diversidade étnico-racial?', tipo:'escala', opcoes:[['Não participa',0],['Esporadicamente',12],['Frequentemente',20]]},
+    {id:'p3_9', texto:'Existe equipe específica para gestão de políticas de equidade racial?', tipo:'bin', pontos:40}
+  ]},
+  {key:'form', nome:'Formação', peso:6, eixos:['Eixo 3 - Formação de gestores e professores'], perguntas:[
+    {id:'p2_1', texto:'Cursos (30h+) de formação continuada para professores sobre ERER desde 2003', tipo:'faixa', opcoes:[['Nenhum',0],['1 a 5 cursos',15],['6 a 10 cursos',30],['Mais de 10 cursos',40]]},
+    {id:'p2_2', texto:'Cursos (30h+) para diretores/coordenadores pedagógicos sobre ERER desde 2003', tipo:'faixa', opcoes:[['Nenhum',0],['1 a 5 cursos',10],['6 a 10 cursos',20],['Mais de 10 cursos',30]]},
+    {id:'p2_3', texto:'Cursos de formação de técnicos sobre preenchimento do Censo Escolar', tipo:'faixa', opcoes:[['Nenhum',0],['1 a 5 cursos',7.5],['6 a 10 cursos',13],['Mais de 10 cursos',26]]},
+    {id:'p2_4', texto:'Palestras/oficinas nos últimos 12 meses sobre equidade racial?', tipo:'bin', pontos:4}
+  ]},
+  {key:'gestao', nome:'Gestão Escolar', peso:6, eixos:['Eixo 5 - Protocolos de prevenção e resposta ao racismo','Eixo 1 - Governança'], perguntas:[
+    {id:'p3_1a', texto:'Incentivo às escolas: priorização em reforma de infraestrutura', tipo:'bin', pontos:8},
+    {id:'p3_1b', texto:'Incentivo às escolas: priorização em programa de formação', tipo:'bin', pontos:8},
+    {id:'p3_1c', texto:'Incentivo às escolas: adicional financeiro (PDDE)', tipo:'bin', pontos:8},
+    {id:'p3_1d', texto:'Incentivo às escolas: outros', tipo:'bin', pontos:3},
+    {id:'p3_2a', texto:'Incentivo a professores: estratégia pedagógica', tipo:'bin', pontos:12},
+    {id:'p3_2b', texto:'Incentivo a professores: estratégia financeira', tipo:'bin', pontos:12},
+    {id:'p3_2c', texto:'Incentivo a professores: qualificação profissional', tipo:'bin', pontos:12},
+    {id:'p3_2d', texto:'Incentivo a professores: outros', tipo:'bin', pontos:4},
+    {id:'p3_3', texto:'Implementação da ERER é critério de avaliação de desempenho?', tipo:'bin', pontos:6},
+    {id:'p3_4', texto:'Existe protocolo para casos de racismo/injúria racial?', tipo:'bin', pontos:4},
+    {id:'p3_5', texto:'Orienta inclusão da ERER nos PPPs?', tipo:'bin', pontos:1},
+    {id:'p3_6', texto:'Escolha de diretor considera conhecimento nas Leis 10.639/11.645?', tipo:'bin', pontos:3},
+    {id:'p3_7', texto:'Escolha de gestão escolar considera diretrizes da ERER?', tipo:'bin', pontos:3},
+    {id:'p3_8', texto:'Dos últimos 5 concursos, quantos incluíram itens sobre as leis?', tipo:'faixa', opcoes:[['0',0],['1',2],['2',4],['3',6],['4',8],['5',10]]},
+    {id:'p3_10', texto:'Planejamento pedagógico orienta inserir a ERER nas disciplinas?', tipo:'bin', pontos:1},
+    {id:'p3_11', texto:'Já promoveu campanhas de autodeclaração racial?', tipo:'bin', pontos:5}
+  ]},
+  {key:'material', nome:'Material Didático & Paradidático', peso:1, eixos:['Eixo 4 - Material didático e literário'], perguntas:[
+    {id:'p4_1', texto:'Orienta escolas a incluir a ERER na escolha de livros/materiais?', tipo:'bin', pontos:2},
+    {id:'p4_2', texto:'Aquisição de materiais (filmes, jogos, brinquedos) de diversidade étnico-racial — etapas cobertas', tipo:'multi', opcoes:[['Educação infantil',12],['Fund. anos iniciais',12],['Fund. anos finais',12],['Ensino médio',12],['EJA',4],['Educação Profissional',3],['Educação Especial',4],['Bilíngue de Surdos',4],['Educação do Campo',4]]},
+    {id:'p4_3', texto:'Aquisição de obras literárias infanto-juvenis sobre diversidade étnico-racial — etapas cobertas', tipo:'multi', opcoes:[['Educação infantil',6],['Fund. anos iniciais',6],['Fund. anos finais',6],['Ensino médio',6],['EJA',1.5],['Educação Profissional',1],['Educação Especial',1.5],['Bilíngue de Surdos',1.5],['Educação do Campo',1.5]]}
+  ]},
+  {key:'financ', nome:'Financiamento', peso:2, eixos:['Eixo 6 - Afirmação das trajetórias negras e quilombolas'], perguntas:[
+    {id:'p6_1', texto:'Transferência de recursos às escolas considera perfil socioeconômico dos estudantes?', tipo:'bin', pontos:40},
+    {id:'p6_2', texto:'Possui selos/premiações para iniciativas de redução de desigualdade racial?', tipo:'bin', pontos:10},
+    {id:'p6_3', texto:'Já incluiu equidade racial como objetivo de programa do PAR?', tipo:'bin', pontos:50}
+  ]},
+  {key:'avaliacao', nome:'Avaliação & Monitoramento', peso:2, eixos:['Eixo 2 - Diagnóstico e monitoramento da Lei 10.639/2003'], perguntas:[
+    {id:'p7_1', texto:'Possui indicadores de monitoramento das Leis 10.639/11.645?', tipo:'bin', pontos:10},
+    {id:'p7_2', texto:'Já realizou avaliação da implementação das leis?', tipo:'bin', pontos:25},
+    {id:'p7_3', texto:'Considera fatores externos na aprendizagem dos estudantes?', tipo:'bin', pontos:8},
+    {id:'p7_4', texto:'Considera o efeito do racismo no desempenho ao avaliar desigualdades?', tipo:'bin', pontos:30},
+    {id:'p7_5', texto:'Planejamento estratégico tem metas de redução de desigualdade racial?', tipo:'bin', pontos:20},
+    {id:'p7_6', texto:'Cadastro de demanda por creche considera nível socioeconômico?', tipo:'bin', pontos:2},
+    {id:'p7_6_1', texto:'Se sim, considera critérios socioeconômicos para priorizar vagas?', tipo:'bin', pontos:5}
+  ]}
+];
+
+function maxPergunta(p){
+  if(p.tipo==='bin') return p.pontos;
+  if(p.tipo==='escala' || p.tipo==='faixa') return Math.max(...p.opcoes.map(o=>o[1]));
+  if(p.tipo==='multi') return p.opcoes.reduce((s,o)=>s+o[1],0);
+  return 0;
+}
+function maxIndice(ind){ return ind.perguntas.reduce((s,p)=>s+maxPergunta(p),0); }
+
+function renderErerForm(){
+  const el = document.getElementById('erer-form');
+  el.innerHTML = ERER_INDICES.map(ind => `
+    <div style="margin-bottom:22px;">
+      <div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; margin-bottom:2px;">${ind.nome}</div>
+      <div class="hint" style="margin-bottom:10px;">peso ${ind.peso} no Índice Geral · ${ind.eixos.join(', ')}</div>
+      ${ind.perguntas.map(p => {
+        if(p.tipo==='bin'){
+          return `<div class="field"><label>${p.texto}</label><select id="${p.id}"><option value="0">Não</option><option value="${p.pontos}">Sim</option></select></div>`;
+        }
+        if(p.tipo==='escala' || p.tipo==='faixa'){
+          return `<div class="field"><label>${p.texto}</label><select id="${p.id}">${p.opcoes.map(o=>`<option value="${o[1]}">${o[0]}</option>`).join('')}</select></div>`;
+        }
+        if(p.tipo==='multi'){
+          return `<div class="field"><label>${p.texto}</label><div style="display:flex;flex-wrap:wrap;gap:8px;">${p.opcoes.map((o,i)=>`
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:400;border:1px solid var(--border);border-radius:20px;padding:5px 10px;background:#FAFBFC;">
+              <input type="checkbox" id="${p.id}_${i}" value="${o[1]}" style="margin:0;">${o[0]}
+            </label>`).join('')}</div></div>`;
+        }
+        return '';
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function calcularErer(){
+  const resultados = {};
+  ERER_INDICES.forEach(ind => {
+    let soma = 0;
+    ind.perguntas.forEach(p => {
+      if(p.tipo==='multi'){
+        p.opcoes.forEach((o,i) => { const cb = document.getElementById(`${p.id}_${i}`); if(cb && cb.checked) soma += o[1]; });
+      } else {
+        const elx = document.getElementById(p.id);
+        if(elx) soma += parseFloat(elx.value) || 0;
+      }
+    });
+    const max = maxIndice(ind);
+    resultados[ind.key] = { nome:ind.nome, peso:ind.peso, eixos:ind.eixos, pontos:soma, max, score: max>0 ? Math.round((soma/max)*100) : 0 };
+  });
+
+  const pesoTotal = ERER_INDICES.reduce((s,i)=>s+i.peso,0);
+  const geral = Math.round(ERER_INDICES.reduce((s,i)=> s + resultados[i.key].score * i.peso, 0) / pesoTotal);
+
+  document.getElementById('erer-geral').textContent = geral;
+  document.getElementById('erer-geral').style.color = geral>=70?'var(--green)':geral>=40?'var(--amber)':'var(--red)';
+
+  document.getElementById('erer-indices-detalhe').innerHTML = ERER_INDICES.map(ind => `
+    <div class="result-row"><span class="label">${resultados[ind.key].nome} (peso ${ind.peso})</span><span class="value">${resultados[ind.key].score}/100</span></div>
+  `).join('');
+
+  document.getElementById('erer-eixos').innerHTML = EIXOS_PNEERQ.map(eixo => {
+    const relacionados = ERER_INDICES.filter(i => i.eixos.includes(eixo));
+    if(relacionados.length === 0){
+      return `<div class="result-row"><span class="label">${eixo}</span><span class="value" style="font-weight:400;color:var(--ink-faint);">não medido por este questionário</span></div>`;
+    }
+    const media = Math.round(relacionados.reduce((s,i)=>s+resultados[i.key].score,0) / relacionados.length);
+    return `<div class="result-row"><span class="label">${eixo}</span><span class="value">${media}/100</span></div>`;
+  }).join('');
+
+  document.getElementById('erer-result-card').style.display = 'block';
+  state.erer = { resultados, geral };
+  salvar(); renderDashboard();
+}
+
+renderErerForm();
+
+// ---------- NAVEGAÇÃO ----------
+const TITULOS = {
+  dashboard:['Visão geral','Panorama do Fundeb e do VAAR para a rede'],
+  vaat:['Valor garantido (VAAT)','Cálculo determinístico do complemento VAAT'],
+  vaar:['VAAR & Riscos','Condicionalidades, indicadores e score de elegibilidade'],
+  erer:['Diagnóstico ERER/PNEERQ','Questionário oficial de equidade racial e correlação com a PNEERQ'],
+  documentos:['Documentos','Anexe, classifique e organize evidências por pilar'],
+  consultor:['Consultor IA','Converse sobre os dados desta rede'],
+  relatorios:['Relatórios','Gere documentos prontos para prestação de contas']
+};
+function irPara(pagina){
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === pagina));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pagina).classList.add('active');
+  document.getElementById('pagina-titulo').textContent = TITULOS[pagina][0];
+  document.getElementById('pagina-sub').textContent = TITULOS[pagina][1];
+  if(pagina === 'dashboard') renderDashboard();
+}
+
+// ---------- PERSISTÊNCIA (localStorage — funciona em qualquer hospedagem normal) ----------
+async function salvar(){
+  try{
+    state.meta = {
+      nome: document.getElementById('m-nome').value,
+      uf: document.getElementById('m-uf').value,
+      ano: document.getElementById('m-ano').value
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    document.getElementById('save-pill').textContent = 'salvo ' + new Date().toLocaleTimeString('pt-BR');
+  }catch(e){ console.error(e); }
+}
+async function carregar(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      state = JSON.parse(raw);
+      document.getElementById('m-nome').value = state.meta?.nome || '';
+      document.getElementById('m-uf').value = state.meta?.uf || '';
+      document.getElementById('m-ano').value = state.meta?.ano || '';
+      if(!state.documentos) state.documentos = [];
+      if(!state.chat) state.chat = [];
+      if(!state.erer) state.erer = {};
+    }
+  }catch(e){ /* sem dados salvos ainda */ }
+  renderDashboard();
+  renderDocumentos();
+  renderChat();
+}
+['m-nome','m-uf','m-ano'].forEach(id => document.getElementById(id).addEventListener('change', () => { salvar(); renderDashboard(); }));
+
+function fmtBRL(v){ return v.toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0}); }
+
+// ---------- VAAT ----------
+function calcularVaat(){
+  const matriculas = parseFloat(document.getElementById('v-matriculas').value) || 0;
+  const receitaFundeb = parseFloat(document.getElementById('v-receita-fundeb').value) || 0;
+  const outrasMde = parseFloat(document.getElementById('v-outras-mde').value) || 0;
+  const vaatMin = parseFloat(document.getElementById('v-vaat-min').value) || 0;
+  if(matriculas <= 0){ alert('Informe o número de matrículas ponderadas.'); return; }
+
+  const receitaTotal = receitaFundeb + outrasMde;
+  const vaatRede = receitaTotal / matriculas;
+  const gap = vaatMin - vaatRede;
+  const complementacao = gap > 0 ? gap * matriculas : 0;
+  const totalGarantido = receitaTotal + complementacao;
+
+  document.getElementById('r-vaat-rede').textContent = vaatRede.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  document.getElementById('r-vaat-min').textContent = vaatMin.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  document.getElementById('r-situacao').innerHTML = gap > 0
+    ? '<span class="tag amber">Abaixo do piso nacional</span>'
+    : '<span class="tag green">Acima do piso</span>';
+  document.getElementById('r-complementacao').textContent = fmtBRL(complementacao);
+  document.getElementById('r-total').textContent = fmtBRL(totalGarantido);
+  document.getElementById('vaat-result-card').style.display = 'block';
+
+  state.vaat = {matriculas, receitaFundeb, outrasMde, vaatMin, vaatRede, gap, complementacao, totalGarantido};
+  salvar(); renderDashboard();
+}
+
+// ---------- VAAR ----------
+function calcularVaar(){
+  const c1=+document.getElementById('c1').value, c2=+document.getElementById('c2').value,
+        c3=+document.getElementById('c3').value, c4=+document.getElementById('c4').value,
+        c5=+document.getElementById('c5').value, tA=+document.getElementById('t-aprendizagem').value,
+        tE=+document.getElementById('t-equidade').value;
+  const simuladoVal = document.getElementById('t-simulado').value;
+  const pesoCond = (+document.getElementById('peso-cond').value || 70) / 100;
+  const pesoTend = (+document.getElementById('peso-tend').value || 30) / 100;
+
+  const condScore = ((c1+c2+c3+c4+c5)/10)*100;
+  let trendScore = ((tA+tE)/4)*100;
+  if(simuladoVal !== ''){
+    // simulado ajusta o sinal de tendência com peso menor que o Saeb oficial (é preditivo, não substitui)
+    const tS = +simuladoVal;
+    trendScore = ((tA*2 + tE*2 + tS)/5)*100;
+  }
+  const score = Math.round(condScore*pesoCond + trendScore*pesoTend);
+
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-score').style.color = score>=80?'var(--green)':score>=50?'var(--amber)':'var(--red)';
+  const stampEl = document.getElementById('r-stamp');
+  stampEl.innerHTML = score>=80 ? '<span class="tag green">Risco baixo · elegível</span>'
+    : score>=50 ? '<span class="tag amber">Risco médio · atenção</span>'
+    : '<span class="tag red">Risco alto · inelegível</span>';
+  document.getElementById('vaar-result-card').style.display='block';
+
+  state.vaar = {c1,c2,c3,c4,c5,tA,tE,simuladoVal,pesoCond,pesoTend,score,
+    condLabels:{I:c1,II:c2,III:c3,IV:c4,V:c5}};
+  salvar(); renderDashboard();
+}
+
+// ---------- DASHBOARD ----------
+function renderDashboard(){
+  document.getElementById('kpi-vaat').textContent = state.vaat?.totalGarantido ? fmtBRL(state.vaat.totalGarantido) : '—';
+  document.getElementById('kpi-score').textContent = state.vaar?.score ?? '—';
+  const condVals = state.vaar?.condLabels ? Object.values(state.vaar.condLabels) : null;
+  document.getElementById('kpi-cond').textContent = condVals ? `${condVals.filter(v=>v===2).length}/5` : '—';
+  document.getElementById('kpi-docs').textContent = state.documentos.length;
+  document.getElementById('kpi-erer').textContent = state.erer?.geral !== undefined ? state.erer.geral : '—';
+
+  const alertas = [];
+  if(!state.vaat?.matriculas) alertas.push(['amber','Dados financeiros (VAAT) ainda não preenchidos.']);
+  else if(state.vaat.gap > 0) alertas.push(['amber',`Rede abaixo do VAAT-mínimo — gap estimado de ${fmtBRL(state.vaat.gap)} por aluno.`]);
+  else alertas.push(['green','Rede acima do piso nacional do VAAT.']);
+
+  if(!state.vaar?.score) alertas.push(['amber','Condicionalidades do VAAR ainda não avaliadas.']);
+  else if(state.vaar.score < 50) alertas.push(['red',`Score VAAR baixo (${state.vaar.score}/100) — risco alto de inelegibilidade.`]);
+  else if(state.vaar.score < 80) alertas.push(['amber',`Score VAAR em zona de atenção (${state.vaar.score}/100).`]);
+  else alertas.push(['green',`Score VAAR saudável (${state.vaar.score}/100).`]);
+
+  if(state.vaar?.condLabels){
+    const nomes = {I:'Gestão por mérito',II:'Participação Saeb',III:'Desigualdade racial',IV:'ICMS-Educação',V:'Currículo BNCC/ERER'};
+    Object.entries(state.vaar.condLabels).forEach(([k,v]) => {
+      if(v < 2){
+        const cobertura = state.documentos.filter(d => (d.pilares||[]).some(p => p.includes(k))).length;
+        alertas.push(['amber' ,`Condicionalidade ${k} (${nomes[k]}) não está 100% cumprida${cobertura===0 ? ' e não há documentos de evidência cadastrados.' : `, mas há ${cobertura} documento(s) de apoio.`}`]);
+      }
+    });
+  }
+  if(state.documentos.length === 0) alertas.push(['amber','Nenhum documento cadastrado ainda na base de evidências.']);
+
+  document.getElementById('alertas-lista').innerHTML = alertas.map(([cor,txt]) =>
+    `<div class="alert-item"><div class="alert-dot ${cor}"></div><div>${txt}</div></div>`
+  ).join('');
+
+  const coberturaEl = document.getElementById('cobertura-pilares');
+  coberturaEl.innerHTML = PILARES.map(p => {
+    const n = state.documentos.filter(d => (d.pilares||[]).includes(p)).length;
+    return `<div class="result-row"><span class="label">${p}</span><span class="value">${n} doc.</span></div>`;
+  }).join('');
+
+  const eixosEl = document.getElementById('cobertura-eixos');
+  eixosEl.innerHTML = EIXOS_PNEERQ.map(eixo => {
+    const nDocs = state.documentos.filter(d => (d.eixos||[]).includes(eixo)).length;
+    const rel = state.erer?.resultados ? ERER_INDICES.filter(i => i.eixos.includes(eixo)) : [];
+    const score = rel.length ? Math.round(rel.reduce((s,i)=>s+state.erer.resultados[i.key].score,0)/rel.length) : null;
+    return `<div class="result-row"><span class="label">${eixo}</span><span class="value">${score!==null?score+'/100':'—'} · ${nDocs} doc.</span></div>`;
+  }).join('');
+}
+
+// ---------- ARQUIVOS ----------
+async function lidarComArquivoGenerico(ev, textareaId, statusId){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById(statusId);
+  statusEl.textContent = 'Lendo arquivo…';
+  try{
+    let texto = '';
+    if(file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')){
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+      const maxPages = Math.min(pdf.numPages, 15);
+      for(let i=1;i<=maxPages;i++){
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        texto += content.items.map(it=>it.str).join(' ') + '\n';
+      }
+    } else { texto = await file.text(); }
+    document.getElementById(textareaId).value = texto.trim();
+    statusEl.textContent = `${file.name} · ${texto.trim().length.toLocaleString('pt-BR')} caracteres extraídos`;
+  }catch(e){
+    console.error(e);
+    statusEl.textContent = 'Não foi possível ler este arquivo. Cole o texto manualmente.';
+  }
+}
+function lidarComArquivo(ev){ return lidarComArquivoGenerico(ev, 'cl-texto', 'cl-file-status'); }
+
+async function anexarRapido(ev){
+  await lidarComArquivoGenerico(ev, 'cl-texto', 'home-file-status');
+  await classificarDocumento();
+  irPara('documentos');
+}
+
+// ---------- IA: chamada via backend próprio (chave protegida no servidor) ----------
+async function chamarClaudeAPI(messages, system){
+  const body = { messages };
+  if(system) body.system = system;
+  const response = await fetch('/api/claude', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if(data.error) throw new Error(data.error.message || data.error);
+  return (data.content || []).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+}
+async function chamarClaude(prompt){ return chamarClaudeAPI([{role:'user', content:prompt}]); }
+
+// ---------- CLASSIFICAÇÃO DE DOCUMENTOS ----------
+async function classificarDocumento(){
+  const texto = document.getElementById('cl-texto').value.trim();
+  const statusEl = document.getElementById('cl-status');
+  if(!texto){ statusEl.textContent = 'Anexe um arquivo ou cole o texto primeiro.'; return; }
+  statusEl.textContent = 'Classificando…';
+  document.getElementById('btn-classificar').disabled = true;
+
+  const prompt = `Você é um analista de compliance educacional no Brasil. É CRÍTICO que você entenda a diferença entre dois indicadores distintos:
+
+(1) VAAR-FINANCEIRO: complementação do Fundeb definida 100% pelo desempenho real dos alunos no Saeb (matemática/português) e pelo cumprimento de 5 condicionalidades administrativas. Documentos de escola (relatórios, atas, fotos, listas de presença) NUNCA alteram esse cálculo — é puramente formulaico, calculado pelo Inep. Hoje não há cobrança de TCE/MP pelo não cumprimento das condicionalidades.
+(2) PNEERQ (Diagnóstico Equidade): índice QUALITATIVO de 0 a 100, onde quanto maior melhor. Este SIM é construído a partir de evidências e ações reais da rede — é aqui que documentos de escola importam. É cobrado por TCE/MP e serve como guia para a Condicionalidade III do VAAR (desigualdade racial) e para a aplicação correta da Lei 10.639/2003.
+
+Portanto: um documento de escola PODE ser evidência relevante para a PNEERQ e para uma auditoria de compliance, mas NÃO "impacta o VAAR" no sentido de mudar o valor financeiro. Ao marcar "pilares_vaar", isso significa apenas "este documento serve de evidência documental de que esta condicionalidade está sendo cumprida" — não que ele influencia o cálculo.
+
+TAXONOMIA:
+PILARES DO VAAR (evidência documental, não cálculo): "Condicionalidade I" (gestão por mérito), "Condicionalidade II" (participação Saeb ≥80%), "Condicionalidade III" (desigualdade racial/IDPPI — aqui a PNEERQ serve de guia), "Condicionalidade IV" (ICMS-Educação), "Condicionalidade V" (currículo BNCC + Leis 10.639/2003 e 11.645/2008).
+ÍNDICES ERER (compõem a nota da PNEERQ): "Institucionalização","Formação","Gestão Escolar","Material Didático & Paradidático","Financiamento","Avaliação & Monitoramento".
+EIXOS PNEERQ (Portaria MEC 470/2024): "Eixo 1 - Governança","Eixo 2 - Diagnóstico e monitoramento da Lei 10.639/2003","Eixo 3 - Formação de gestores e professores","Eixo 4 - Material didático e literário","Eixo 5 - Protocolos de prevenção e resposta ao racismo","Eixo 6 - Afirmação das trajetórias negras e quilombolas","Eixo 7 - Difusão de saberes".
+
+Responda APENAS com JSON válido, sem markdown:
+{"titulo":"...","data":"AAAA-MM-DD ou vazio","tipo_documento":"...","relevante_pneerq":true/false,"pilares_vaar":["condicionalidades para as quais este documento é evidência documental, vazio se nenhuma"],"indices_erer":["..."],"eixos_pneerq":["..."],"menciona_vulnerabilidade":"quais grupos ou 'Não'","relevante_controle_externo":"motivo ou 'Não'","menciona_nota_saeb":true/false,"resumo":"até 35 palavras","risco_ou_fragilidade":"uma frase ou 'Nenhum risco relevante identificado'"}
+
+DOCUMENTO:
+"""${texto.slice(0,7000)}"""`;
+
+  try{
+    const resposta = await chamarClaude(prompt);
+    const json = JSON.parse(resposta.replace(/```json|```/g,'').trim());
+    aiSugestao = json;
+
+    document.getElementById('p-titulo').value = json.titulo || '';
+    document.getElementById('p-data').value = json.data || '';
+    document.getElementById('p-resumo').value = json.resumo || '';
+    document.getElementById('p-risco').textContent = json.risco_ou_fragilidade || '';
+
+    const tagsHtml = [];
+    tagsHtml.push(`<span class="tag ${json.relevante_pneerq?'green':'neutral'}">PNEERQ: ${json.relevante_pneerq?'sim':'não'}</span>`);
+    tagsHtml.push(`<span class="tag neutral">VAAR financeiro: não é afetado por documentos</span>`);
+    (json.pilares_vaar||[]).forEach(p => tagsHtml.push(`<span class="tag brand">evidência · ${p}</span>`));
+    (json.eixos_pneerq||[]).forEach(e => tagsHtml.push(`<span class="tag amber">${e}</span>`));
+    if(json.menciona_vulnerabilidade && json.menciona_vulnerabilidade !== 'Não') tagsHtml.push(`<span class="tag red">Vulnerabilidade: ${json.menciona_vulnerabilidade}</span>`);
+    if(json.relevante_controle_externo && json.relevante_controle_externo !== 'Não') tagsHtml.push(`<span class="tag red">TCE/MP relevante</span>`);
+    document.getElementById('p-tags').innerHTML = tagsHtml.join('');
+
+    document.getElementById('cl-preview-card').style.display = 'block';
+    statusEl.textContent = 'Revise os campos e confirme para salvar.';
+  }catch(e){
+    console.error(e);
+    statusEl.textContent = 'Não foi possível classificar este documento. Tente novamente.';
+  }finally{
+    document.getElementById('btn-classificar').disabled = false;
+  }
+}
+
+function salvarDocumento(){
+  const item = {
+    id: Date.now(),
+    titulo: document.getElementById('p-titulo').value.trim() || 'Documento sem título',
+    data: document.getElementById('p-data').value,
+    resumo: document.getElementById('p-resumo').value.trim(),
+    risco: document.getElementById('p-risco').textContent.trim(),
+    relevante_pneerq: aiSugestao?.relevante_pneerq || false,
+    pilares: aiSugestao?.pilares_vaar || [],
+    eixos: aiSugestao?.eixos_pneerq || [],
+    indices: aiSugestao?.indices_erer || [],
+    vulnerabilidade: aiSugestao?.menciona_vulnerabilidade || 'Não',
+    controle_externo: aiSugestao?.relevante_controle_externo || 'Não'
+  };
+  state.documentos.push(item);
+  salvar(); renderDocumentos(); renderDashboard();
+
+  document.getElementById('cl-preview-card').style.display = 'none';
+  document.getElementById('cl-texto').value = '';
+  document.getElementById('cl-file').value = '';
+  document.getElementById('cl-file-status').textContent = '';
+  document.getElementById('home-file-status').textContent = '';
+  document.getElementById('cl-status').textContent = 'Documento salvo na base.';
+  aiSugestao = null;
+}
+
+function removerDocumento(id){
+  state.documentos = state.documentos.filter(d => d.id !== id);
+  salvar(); renderDocumentos(); renderDashboard();
+}
+
+let filtroAtivo = 'Todos';
+function renderDocumentos(){
+  const filtros = ['Todos', ...PILARES];
+  document.getElementById('doc-filtros').innerHTML = filtros.map(f =>
+    `<span class="chip ${f===filtroAtivo?'active':''}" onclick="setFiltro('${f}')">${f}</span>`
+  ).join('');
+
+  const lista = filtroAtivo === 'Todos' ? state.documentos : state.documentos.filter(d => (d.pilares||[]).includes(filtroAtivo));
+  const el = document.getElementById('doc-lista');
+  if(lista.length === 0){
+    el.innerHTML = '<div class="empty">Nenhum documento nesta categoria ainda.</div>';
+    return;
+  }
+  el.innerHTML = lista.slice().reverse().map(d => `
+    <div class="doc-item">
+      <div class="doc-head">
+        <div>
+          <h4>${d.titulo}</h4>
+          <div class="doc-meta">${d.data || 'sem data'}</div>
+        </div>
+        <button class="rm" onclick="removerDocumento(${d.id})">Remover</button>
+      </div>
+      ${d.resumo ? `<p>${d.resumo}</p>` : ''}
+      <div class="tags-row">
+        <span class="tag ${d.relevante_pneerq?'green':'neutral'}">PNEERQ: ${d.relevante_pneerq?'sim':'não'}</span>
+        ${(d.pilares||[]).map(p=>`<span class="tag brand">${p}</span>`).join('')}
+        ${(d.eixos||[]).map(e=>`<span class="tag amber">${e}</span>`).join('')}
+      </div>
+      ${d.risco && d.risco !== 'Nenhum risco relevante identificado' ? `<div class="risco">⚠ ${d.risco}</div>` : ''}
+    </div>
+  `).join('');
+}
+function setFiltro(f){ filtroAtivo = f; renderDocumentos(); }
+
+// ---------- CONSULTOR IA ----------
+function buildSystemContext(){
+  const m = state.meta;
+  let ctx = `Você é o Consultor IA da Africon EDU AI, especialista em Fundeb (Lei 14.113/2020), VAAR e PNEERQ (Portaria MEC 470/2024), atuando dentro da Secretaria Municipal de Educação de ${m.nome||'(não informado)'}/${m.uf||'--'}, exercício ${m.ano||'(não informado)'}.\n\nDADOS ATUAIS DA REDE:\n`;
+  if(state.vaat?.vaatRede) ctx += `- VAAT da rede: ${fmtBRL(state.vaat.vaatRede)} | VAAT-mínimo: ${fmtBRL(state.vaat.vaatMin)} | Complementação estimada: ${fmtBRL(state.vaat.complementacao)}\n`;
+  else ctx += `- Dados de VAAT ainda não preenchidos.\n`;
+  if(state.vaar?.score !== undefined) ctx += `- Score de elegibilidade VAAR: ${state.vaar.score}/100. Condicionalidades (0=Não,1=Parcial,2=Sim): I=${state.vaar.c1}, II=${state.vaar.c2}, III=${state.vaar.c3}, IV=${state.vaar.c4}, V=${state.vaar.c5}.\n`;
+  else ctx += `- Condicionalidades do VAAR ainda não avaliadas.\n`;
+  if(state.erer?.geral !== undefined){
+    ctx += `- Diagnóstico ERER (base da PNEERQ) — Índice Geral: ${state.erer.geral}/100. Por índice: ${Object.values(state.erer.resultados).map(r=>`${r.nome}=${r.score}`).join(', ')}.\n`;
+  } else {
+    ctx += `- Diagnóstico ERER ainda não respondido.\n`;
+  }
+  ctx += `- Documentos na base (${state.documentos.length}):\n`;
+  state.documentos.slice(0,25).forEach(d => {
+    ctx += `  · "${d.titulo}" — pilares: [${(d.pilares||[]).join(', ')||'nenhum'}] — eixos PNEERQ: [${(d.eixos||[]).join(', ')||'nenhum'}] — risco: ${d.risco}\n`;
+  });
+  ctx += `\nResponda como um consultor experiente: direto, técnico mas acessível, cite pilares/eixos oficiais quando relevante, e aponte quais documentos já cadastrados cobrem o tema perguntado, se houver.`;
+  return ctx;
+}
+
+function renderChat(){
+  const log = document.getElementById('chat-log');
+  if(state.chat.length === 0){
+    log.innerHTML = '<div class="empty">Faça uma pergunta para começar — o consultor já conhece os dados desta rede.</div>';
+    return;
+  }
+  log.innerHTML = state.chat.map(m => `<div class="msg ${m.role}">${m.content}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+function perguntaRapida(texto){
+  document.getElementById('chat-input').value = texto;
+  enviarMensagem();
+}
+async function enviarMensagem(){
+  const input = document.getElementById('chat-input');
+  const texto = input.value.trim();
+  if(!texto) return;
+  input.value = '';
+  state.chat.push({role:'user', content:texto});
+  renderChat();
+  state.chat.push({role:'assistant', content:'Pensando…'});
+  renderChat();
+
+  try{
+    const system = buildSystemContext();
+    const historico = state.chat.slice(0,-1).map(m => ({role:m.role, content:m.content}));
+    const resposta = await chamarClaudeAPI(historico, system);
+    state.chat[state.chat.length-1] = {role:'assistant', content: resposta || 'Não consegui gerar uma resposta agora.'};
+  }catch(e){
+    console.error(e);
+    state.chat[state.chat.length-1] = {role:'assistant', content:'Erro ao consultar a IA. Tente novamente.'};
+  }
+  renderChat();
+  salvar();
+}
+
+// ---------- RELATÓRIOS ----------
+async function gerarRelatorio(tipo){
+  const statusEl = document.getElementById('relatorio-status');
+  const outEl = document.getElementById('relatorio-saida');
+  statusEl.textContent = 'Gerando relatório…';
+  outEl.innerHTML = '';
+
+  const listaDocs = state.documentos.map(d => `- [${(d.pilares||[]).join('/')||'geral'}] ${d.titulo}: ${d.resumo||''}`).join('\n') || '(nenhum documento cadastrado)';
+  const base = `Rede: ${state.meta.nome||'(não informado)'}/${state.meta.uf||'--'}, exercício ${state.meta.ano||'--'}.
+VAAT: ${state.vaat?.vaatRede ? fmtBRL(state.vaat.vaatRede) : 'não calculado'} | Complementação: ${state.vaat?.complementacao ? fmtBRL(state.vaat.complementacao) : 'n/d'}.
+Score VAAR: ${state.vaar?.score ?? 'não calculado'}/100.
+Índice Geral ERER (base PNEERQ): ${state.erer?.geral ?? 'não calculado'}/100.
+Documentos:\n${listaDocs}`;
+
+  let prompt;
+  if(tipo === 'executivo'){
+    prompt = `Você é analista de compliance educacional. Com base nos dados abaixo, escreva um RELATÓRIO EXECUTIVO CONSOLIDADO (até 220 palavras, tom institucional, em português) cobrindo: (1) situação financeira (VAAT), (2) situação de elegibilidade ao VAAR, (3) cobertura de evidências por pilar, (4) recomendações objetivas.\n\n${base}`;
+  } else if(tipo === 'prestacao_contas'){
+    prompt = `Você é analista de compliance educacional preparando um trecho de PROCESSO DE PRESTAÇÃO DE CONTAS para Tribunal de Contas e Ministério Público. Com base nos dados abaixo, escreva um texto formal (até 220 palavras) demonstrando a gestão dos recursos do Fundeb/VAAR, citando documentos comprobatórios disponíveis e sinalizando claramente eventuais lacunas de comprovação que a rede deve sanar antes de auditoria.\n\n${base}`;
+  } else {
+    prompt = `Você é especialista na PNEERQ (Portaria MEC 470/2024, 7 eixos: Governança, Diagnóstico e monitoramento da Lei 10.639/2003, Formação, Material didático, Protocolos antirracismo, Afirmação de trajetórias negras/quilombolas, Difusão de saberes). Com base nos documentos abaixo, escreva um PLANO DE AÇÃO (até 220 palavras) apontando quais eixos a rede já cobre bem, quais estão fracos, e 3-5 ações prioritárias para os próximos 6 meses.\n\n${base}`;
+  }
+
+  try{
+    const resposta = await chamarClaude(prompt);
+    outEl.innerHTML = `<div class="report-out">${resposta}</div>
+      <button class="btn ghost sm" style="margin-top:10px;" onclick='baixarRelatorio(${JSON.stringify(resposta)})'>Baixar como .txt</button>`;
+    statusEl.textContent = 'Relatório gerado.';
+  }catch(e){
+    console.error(e);
+    statusEl.textContent = 'Não foi possível gerar o relatório agora.';
+  }
+}
+function baixarRelatorio(texto){
+  const blob = new Blob([texto], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'relatorio-africon-edu-ai.txt';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+carregar();
+</script>
+</body>
+</html>
